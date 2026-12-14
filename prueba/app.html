@@ -24,13 +24,31 @@
 
     html, body{ height:100%; background:#6e3826; overflow:hidden; }
 
+    /* La altura del marco se ajusta por JS (ver abajo): en el iPhone instalado, "100%"
+       puede quedar más corto que la pantalla y deja una franja abajo. */
     iframe{
         position:fixed;
-        inset:0;
+        top:0;
+        left:0;
         width:100%;
-        height:100%;
+        height:100vh;
         border:0;
         background:#6e3826;
+    }
+
+    #diag{
+        position:fixed;
+        left:8px;
+        right:8px;
+        bottom:8px;
+        z-index:10;
+        padding:8px 10px;
+        border-radius:12px;
+        background:rgba(0,0,0,.78);
+        color:#fff;
+        font:11px/1.4 ui-monospace, Menlo, monospace;
+        white-space:pre-wrap;
+        display:none;
     }
 
 </style>
@@ -41,12 +59,70 @@
 
 <iframe id="app" title="Tomate un Mate" allow="clipboard-write; fullscreen"></iframe>
 
+<div id="diag"></div>
+
 <script>
 
     // Despliegue de DEBUG de Apps Script (mismo backend y mismas hojas que producción)
     const ID = "AKfycbxX7eiZxzyavqki3ioBVAqzG9smmeZyxQOFTwjVIqvbXSPPqEeijpf-5oFMMlFx-6Ml";
 
-    document.getElementById("app").src = "https:" + "//script.google.com/macros/s/" + ID + "/exec";
+    const marco = document.getElementById("app");
+
+    marco.src = "https:" + "//script.google.com/macros/s/" + ID + "/exec";
+
+    // Alto real de la pantalla: en el iPhone instalado como app, la ventana ocupa TODA la pantalla
+    // (también por debajo de la barra de inicio), pero la altura que informa el navegador a veces
+    // queda corta. Se toma el mayor valor confiable.
+    function ajustarAlto(){
+
+        const enApp = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+
+        const vertical = window.matchMedia("(orientation: portrait)").matches;
+
+        const alturas = [window.innerHeight, document.documentElement.clientHeight];
+
+        if(window.visualViewport) alturas.push(window.visualViewport.height);
+
+        // solo cuando está instalada: la altura del dispositivo en la orientación actual
+        if(enApp && window.screen){
+
+            alturas.push(vertical ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height));
+
+        }
+
+        const alto = Math.max.apply(null, alturas);
+
+        marco.style.height = alto + "px";
+
+        mostrarDiagnostico(enApp, alturas, alto);
+
+    }
+
+    // Con "?debug" al final de la dirección se ven los números (para revisar cómo queda en el celular)
+    const verDiagnostico = location.search.indexOf("debug") >= 0;
+
+    function mostrarDiagnostico(enApp, alturas, alto){
+
+        if(!verDiagnostico) return;
+
+        const caja = document.getElementById("diag");
+
+        caja.style.display = "block";
+
+        caja.textContent = "instalada: " + enApp
+            + "\ninnerHeight: " + alturas[0]
+            + "\nclientHeight: " + alturas[1]
+            + "\nvisualViewport: " + (alturas[2] !== undefined && window.visualViewport ? Math.round(alturas[2]) : "-")
+            + "\nscreen: " + screen.width + "x" + screen.height
+            + "\nusado: " + alto;
+
+    }
+
+    ajustarAlto();
+
+    window.addEventListener("resize", ajustarAlto);
+    window.addEventListener("orientationchange", function(){ setTimeout(ajustarAlto, 250); });
+    window.addEventListener("pageshow", ajustarAlto);
 
 </script>
 
