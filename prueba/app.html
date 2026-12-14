@@ -22,7 +22,8 @@
 
     *{ margin:0; padding:0; box-sizing:border-box; }
 
-    html, body{ height:100%; background:#6e3826; overflow:hidden; }
+    /* Si queda una franja sin cubrir, que sea del color de fondo de la app (no marrón) */
+    html, body{ height:100%; background:#f5f2ee; overflow:hidden; }
 
     /* La altura del marco se ajusta por JS (ver abajo): en el iPhone instalado, "100%"
        puede quedar más corto que la pantalla y deja una franja abajo. */
@@ -33,8 +34,11 @@
         width:100%;
         height:100vh;
         border:0;
-        background:#6e3826;
+        background:#f5f2ee;
     }
+
+    /* con ?debug: raya verde = borde de abajo de la pantalla, raya roja = borde de abajo del marco */
+    .guia{ position:fixed; left:0; right:0; height:4px; z-index:11; pointer-events:none; display:none; }
 
     #diag{
         position:fixed;
@@ -60,6 +64,8 @@
 <iframe id="app" title="Tomate un Mate" allow="clipboard-write; fullscreen"></iframe>
 
 <div id="diag"></div>
+<div class="guia" id="guiaPantalla" style="bottom:0;background:#00c853"></div>
+<div class="guia" id="guiaMarco" style="background:#ff1744"></div>
 
 <script>
 
@@ -77,20 +83,11 @@
 
         const enApp = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
 
-        const vertical = window.matchMedia("(orientation: portrait)").matches;
-
         const alturas = [window.innerHeight, document.documentElement.clientHeight];
 
         if(window.visualViewport) alturas.push(window.visualViewport.height);
 
-        // solo cuando está instalada: la altura del dispositivo en la orientación actual
-        if(enApp && window.screen){
-
-            alturas.push(vertical ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height));
-
-        }
-
-        const alto = Math.max.apply(null, alturas);
+        const alto = window.innerHeight;
 
         marco.style.height = alto + "px";
 
@@ -108,6 +105,13 @@
         const caja = document.getElementById("diag");
 
         caja.style.display = "block";
+
+        document.getElementById("guiaPantalla").style.display = "block";
+
+        const guiaMarco = document.getElementById("guiaMarco");
+
+        guiaMarco.style.display = "block";
+        guiaMarco.style.top = (marco.getBoundingClientRect().bottom - 4) + "px";
 
         caja.textContent = "instalada: " + enApp
             + "\ninnerHeight: " + alturas[0]
