@@ -22,8 +22,8 @@
 
     *{ margin:0; padding:0; box-sizing:border-box; }
 
-    /* Si queda una franja sin cubrir, que sea del color de fondo de la app (no marrón) */
-    html, body{ height:100%; background:#f5f2ee; overflow:hidden; }
+    /* Franjas arriba y abajo (si las hay): marrón de la marca, igual que el encabezado */
+    html, body{ height:100%; background:#6e3826; overflow:hidden; }
 
     /* La altura del marco se ajusta por JS (ver abajo): en el iPhone instalado, "100%"
        puede quedar más corto que la pantalla y deja una franja abajo. */
@@ -34,7 +34,7 @@
         width:100%;
         height:100vh;
         border:0;
-        background:#f5f2ee;
+        background:#6e3826;
     }
 
     /* con ?debug: raya verde = borde de abajo de la pantalla, raya roja = borde de abajo del marco */
